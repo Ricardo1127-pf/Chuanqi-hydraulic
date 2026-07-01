@@ -26,6 +26,12 @@ export const metadata: Metadata = {
     "China hydraulic motor manufacturer",
   ],
   robots: "index, follow",
+  verification: {
+    google: "YOUR_GOOGLE_SEARCH_CONSOLE_CODE",
+    other: {
+      "baidu-site-verification": ["YOUR_BAIDU_CODE"],
+    },
+  },
 };
 
 export default async function RootLayout({
@@ -40,8 +46,6 @@ export default async function RootLayout({
     <html lang={lang}>
       <head>
         <link rel="icon" type="image/png" href="/images/logo.png" />
-        <meta name="baidu-site-verification" content="code-YOUR_BAIDU_CODE" />
-        <meta name="sogou_site_verification" content="YOUR_SOGOU_CODE" />
       </head>
       <body className="min-h-screen flex flex-col">{children}</body>
     </html>

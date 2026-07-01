@@ -3,7 +3,15 @@ import type { NextRequest } from "next/server";
 
 const LANGUAGES = ["zh", "en"];
 
-export function proxy(request: NextRequest) {
+const BOT_UA =
+  /bot|googlebot|crawler|spider|robot|crawling|facebookexternalhit|twitterbot|linkedinbot|slurp|baiduspider|360spider|sogou|yisouspider|duckduckbot|bingbot|yandex/i;
+
+function isBot(request: NextRequest): boolean {
+  const ua = request.headers.get("user-agent") || "";
+  return BOT_UA.test(ua);
+}
+
+export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Skip if path starts with a language prefix
@@ -27,6 +35,12 @@ export function proxy(request: NextRequest) {
   const acceptLang = request.headers.get("accept-language") || "";
   const preferZh = acceptLang.includes("zh");
   const lang = preferZh ? "zh" : "en";
+
+  // For search engine bots: rewrite internally so they see a 200 response
+  // instead of a redirect, which Google flags as "page auto-redirects"
+  if (isBot(request)) {
+    return NextResponse.rewrite(new URL(`/${lang}${pathname}`, request.url));
+  }
 
   return NextResponse.redirect(new URL(`/${lang}${pathname}`, request.url));
 }
