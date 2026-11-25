@@ -18,15 +18,15 @@ export default function Header({ lang }: { lang: Lang }) {
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-white border-b border-gray-200 shadow-sm">
+    <header className="sticky top-0 z-50 bg-white border-t-4 border-t-primary border-b border-slate-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
+        <div className="flex items-center justify-between gap-3 h-16 lg:h-20">
           {/* Logo */}
           <Link href={`/${lang}`} className="flex items-center gap-2 shrink-0">
             <img
               src="/images/logo.png"
               alt="ChuanQi Hydraulic"
-              className="h-14 w-auto"
+              className="h-11 w-auto max-w-[45vw] object-contain lg:h-14"
             />
           </Link>
 
@@ -41,7 +41,7 @@ export default function Header({ lang }: { lang: Lang }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                  className={`px-3 py-2.5 rounded-md text-sm font-semibold transition-colors ${
                     isActive
                       ? "bg-primary/10 text-primary"
                       : "text-gray-700 hover:bg-gray-100 hover:text-primary"
@@ -59,7 +59,7 @@ export default function Header({ lang }: { lang: Lang }) {
             <button
               onClick={() => setMenuOpen(!menuOpen)}
               className="md:hidden p-2 rounded-md text-gray-600 hover:bg-gray-100"
-              aria-label="Toggle menu"
+              aria-label={lang === "zh" ? "切换导航菜单" : "Toggle navigation"} aria-expanded={menuOpen}
             >
               {menuOpen ? (
                 <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">

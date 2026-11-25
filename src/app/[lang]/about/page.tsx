@@ -34,7 +34,7 @@ export default async function AboutPage({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       {/* Page Header */}
-      <div className="text-center mb-16">
+      <div className="page-intro">
         <h1 className="text-3xl font-bold text-gray-900">
           {t(l, "about.title") as string}
         </h1>
@@ -49,7 +49,7 @@ export default async function AboutPage({
           </p>
         </div>
         {/* Placeholder image */}
-        <div className="bg-gradient-to-br from-primary/10 to-primary/5 rounded-2xl p-12 flex items-center justify-center">
+        <div className="bg-white border border-slate-200 rounded-2xl p-12 flex items-center justify-center">
           <div className="text-center">
             <img
               src="/images/logo.png"
@@ -79,7 +79,7 @@ export default async function AboutPage({
           {values.map((v, i) => (
             <div
               key={i}
-              className="p-6 border border-gray-200 rounded-xl hover:shadow-lg transition-shadow"
+              className="p-6 bg-white border border-slate-200 rounded-xl hover:shadow-lg transition-shadow"
             >
               <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary font-bold mb-4">
                 {i + 1}

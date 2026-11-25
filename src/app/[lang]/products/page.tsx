@@ -30,18 +30,23 @@ export default async function ProductsPage({
   searchParams,
 }: {
   params: Promise<{ lang: string }>;
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{ category?: string | string[]; q?: string | string[] }>;
 }) {
   const { lang } = await params;
   const l = (lang === "zh" || lang === "en" ? lang : "en") as Lang;
-  const { category: activeCategory } = await searchParams;
-
-  const products = getProductsByCategory(activeCategory || undefined);
+  const { category, q } = await searchParams;
+  const activeCategory = CATEGORIES.find(({ key }) => key === category)?.key;
+  const query = typeof q === "string" ? q.trim() : "";
+  const terms = query.toLowerCase().split(/[ -]+/).filter(Boolean);
+  const products = getProductsByCategory(activeCategory).filter((product) => {
+    const searchable = [product.slug, product.name.zh, product.name.en].join(" ").toLowerCase();
+    return terms.every((term) => searchable.includes(term));
+  });
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       {/* Page Header */}
-      <div className="text-center mb-10">
+      <div className="page-intro">
         <h1 className="text-3xl font-bold text-gray-900">
           {t(l, "products.title") as string}
         </h1>
@@ -50,14 +55,24 @@ export default async function ProductsPage({
         </p>
       </div>
 
+      <form key={query} action={`/${l}/products`} className="mb-4 flex max-w-xl flex-wrap gap-2">
+        {activeCategory && <input type="hidden" name="category" value={activeCategory} />}
+        <label htmlFor="product-search" className="sr-only">{l === "zh" ? "按型号或名称搜索" : "Search by model or name"}</label>
+        <input id="product-search" type="search" name="q" defaultValue={query}
+          placeholder={l === "zh" ? "输入产品型号或名称" : "Enter a model or product name"}
+          className="min-w-0 flex-1 rounded-lg bg-white border border-slate-300 px-4 py-2 text-slate-900" />
+        <button className="rounded-lg bg-primary px-5 py-2 font-semibold text-white">
+          {l === "zh" ? "搜索" : "Search"}
+        </button>
+      </form>
       {/* Category Filter */}
-      <div className="flex flex-wrap justify-center gap-2 mb-10">
+      <div className="flex flex-wrap gap-2 mb-6 border-b border-slate-200 pb-5">
         <Link
           href={`/${l}/products`}
           className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
             !activeCategory
               ? "bg-primary text-white"
-              : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+              : "bg-white text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-100"
           }`}
         >
           {t(l, "products.allCategories") as string}
@@ -65,19 +80,19 @@ export default async function ProductsPage({
         {CATEGORIES.map((cat) => (
           <Link
             key={cat.key}
-            href={`/${l}/products?category=${cat.key}`}
+            href={{ pathname: `/${l}/products`, query: { category: cat.key, ...(query ? { q: query } : {}) } }}
             className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
               activeCategory === cat.key
                 ? "bg-primary text-white"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                : "bg-white text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-100"
             }`}
           >
-            {cat.icon} {cat.name[l]}
+            {cat.name[l]}
           </Link>
         ))}
       </div>
 
-      {/* Product Grid */}
+      <p className="mb-4 text-sm font-medium text-slate-600">{l === "zh" ? `共 ${products.length} 款产品` : `${products.length} ${products.length === 1 ? "product" : "products"}`}</p>
       {products.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {products.map((product) => (

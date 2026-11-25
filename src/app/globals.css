@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-primary: #1e40af;
-  --color-primary-dark: #1e3a8a;
+  --color-primary: #174065;
+  --color-primary-dark: #102b43;
   --color-primary-light: #3b82f6;
-  --color-accent: #f59e0b;
+  --color-accent: #f8ad3d;
   --color-bg-light: #f8fafc;
   --color-text-main: #1e293b;
   --color-text-muted: #64748b;
@@ -13,10 +13,38 @@
 body {
   font-family: system-ui, -apple-system, sans-serif;
   color: var(--text-main);
-  background: #ffffff;
+  background: #f4f6f8;
 }
 
 /* Smooth scrolling */
 html {
   scroll-behavior: smooth;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid #2176ac;
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0s !important; }
+  }
+}
+
+@layer components {
+  .page-intro {
+    @apply mb-10 rounded-2xl border border-slate-700 bg-slate-950 px-6 py-9 text-white sm:px-10 sm:py-12;
+    background-image: radial-gradient(ellipse at top right, #254968, transparent 70%);
+  }
+
+  .page-intro h1 {
+    @apply text-3xl font-bold tracking-tight text-white sm:text-5xl;
+    text-wrap: balance;
+  }
+
+  .page-intro p {
+    @apply mt-3 max-w-2xl leading-relaxed text-slate-300;
+  }
 }

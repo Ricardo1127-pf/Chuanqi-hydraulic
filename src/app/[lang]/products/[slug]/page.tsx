@@ -133,7 +133,7 @@ export default async function ProductDetailPage({
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-gray-500 mb-8">
+      <nav className="flex flex-wrap items-center gap-2 text-sm text-slate-600 mb-8">
         <Link href={`/${l}`} className="hover:text-primary transition-colors">
           {t(l, "nav.home") as string}
         </Link>
@@ -148,7 +148,7 @@ export default async function ProductDetailPage({
       {/* Product Detail */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
         {/* Image */}
-        <div className="bg-gray-100 rounded-xl overflow-hidden">
+        <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden self-start aspect-[4/3]">
           <img
             src={product.images[0] || "/images/product-placeholder.svg"}
             alt={product.name[l]}
@@ -158,7 +158,7 @@ export default async function ProductDetailPage({
 
         {/* Info */}
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 text-balance">
             {product.name[l]}
           </h1>
           <p className="mt-4 text-gray-600 leading-relaxed">
@@ -203,17 +203,17 @@ export default async function ProductDetailPage({
           {t(l, "products.specs") as string}
         </h2>
         <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
-          <table className="w-full">
+          <table className="w-full" aria-label={t(l, "products.specs") as string}>
             <tbody>
               {product.specs.map((spec, i) => (
                 <tr
                   key={i}
                   className={i % 2 === 0 ? "bg-gray-50" : "bg-white"}
                 >
-                  <td className="px-6 py-3 text-sm font-medium text-gray-700 w-1/3">
+                  <th scope="row" className="w-2/5 px-4 py-4 text-start text-sm font-medium text-slate-700 sm:px-6">
                     {spec.label[l]}
-                  </td>
-                  <td className="px-6 py-3 text-sm text-gray-900">{spec.value}</td>
+                  </th>
+                  <td className="px-4 py-4 text-sm font-semibold tabular-nums text-slate-900 sm:px-6">{spec.value}</td>
                 </tr>
               ))}
             </tbody>
@@ -222,7 +222,7 @@ export default async function ProductDetailPage({
       </div>
 
       {/* Inquiry Form Section */}
-      <div className="bg-gray-50 rounded-xl p-6 sm:p-8 mb-16">
+      <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 mb-16">
         <h2 className="text-xl font-bold text-gray-900 mb-6">
           {t(l, "contact.formTitle") as string}
         </h2>

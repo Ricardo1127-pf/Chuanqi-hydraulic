@@ -4,6 +4,7 @@ import { type Lang, t } from "@/lib/i18n";
 import { CATEGORIES } from "@/types/product";
 import { getFeaturedProducts } from "@/data/products";
 import ProductCard from "@/components/ProductCard";
+import ScrollMotorShowcase from "@/components/ScrollMotorShowcase";
 
 export async function generateMetadata({
   params,
@@ -38,15 +39,16 @@ export default async function HomePage({
   return (
     <>
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-br from-primary via-primary-dark to-blue-900 text-white min-h-[500px] flex items-center">
+      <section className="relative bg-slate-950 text-white min-h-[520px] lg:min-h-[610px] flex items-center">
         {/* Hero background image */}
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-40"
-          style={{ backgroundImage: "url('/images/hero.jpeg')" }}
+          className="absolute inset-0 bg-cover opacity-65"
+          style={{ backgroundImage: "url('/images/hero.jpeg')", backgroundPosition: "center 35%" }}
         />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/70 via-slate-950/40 to-slate-950/20 lg:to-transparent" />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28 w-full">
           <div className="max-w-2xl">
-            <h1 className="text-4xl sm:text-5xl font-bold leading-tight">
+            <h1 className="text-4xl font-bold tracking-tight sm:text-6xl lg:text-7xl leading-tight text-balance">
               {t(l, "home.heroTitle") as string}
             </h1>
             <p className="mt-4 text-lg sm:text-xl text-blue-100">
@@ -70,10 +72,12 @@ export default async function HomePage({
         </div>
       </section>
 
+      <ScrollMotorShowcase />
+
       {/* Categories Section */}
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
+          <div className="mb-8 border-b border-slate-200 pb-5">
             <h2 className="text-3xl font-bold text-gray-900">
               {t(l, "home.categoriesTitle") as string}
             </h2>
@@ -86,16 +90,16 @@ export default async function HomePage({
               <Link
                 key={cat.key}
                 href={`/${l}/products?category=${cat.key}`}
-                className="relative flex flex-col items-center justify-center p-6 h-32 rounded-xl hover:shadow-md border border-gray-100 hover:border-primary/30 transition-all group overflow-hidden"
+                className="relative flex items-end min-h-48 rounded-xl border border-slate-200 bg-slate-100 hover:border-primary/40 hover:shadow-md transition-all group overflow-hidden"
                 style={{
                   backgroundImage: `url('/images/${cat.key === 'hydraulic-motor' ? 'ca' : cat.key === 'hydraulic-pump' ? 'pump' : cat.key === 'hydraulic-valve' ? 'industrial-valve' : cat.key === 'hydraulic-cylinder' ? 'winch' : cat.key === 'parts' ? 'seal-kit' : 'product-placeholder'}.png')`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
+                  backgroundSize: 'auto 85%',
+                  backgroundPosition: 'center top', backgroundRepeat: 'no-repeat',
                 }}
               >
-                <div className="absolute inset-0 bg-white/85 group-hover:bg-white/70 transition-colors" />
-                <span className="relative text-sm font-semibold text-gray-800 group-hover:text-primary text-center z-10">
-                  {cat.name[l]}
+                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-slate-100 via-slate-100/85 to-transparent" />
+                <span className="relative flex w-full items-center justify-between gap-2 px-3 py-3 text-base font-semibold text-slate-900 group-hover:text-primary">
+                  {cat.name[l]} <span aria-hidden="true">↗</span>
                 </span>
               </Link>
             ))}
@@ -106,7 +110,7 @@ export default async function HomePage({
       {/* Featured Products */}
       <section className="py-16 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
+          <div className="mb-8 border-b border-slate-200 pb-5">
             <h2 className="text-3xl font-bold text-gray-900">
               {t(l, "home.featuredTitle") as string}
             </h2>
@@ -136,7 +140,7 @@ export default async function HomePage({
       {/* Advantages */}
       <section className="py-16 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
+          <div className="mb-8 border-b border-slate-200 pb-5">
             <h2 className="text-3xl font-bold text-gray-900">
               {t(l, "home.advantagesTitle") as string}
             </h2>
@@ -145,11 +149,8 @@ export default async function HomePage({
             {advantages.map((adv, i) => (
               <div
                 key={i}
-                className="p-6 text-center rounded-lg border border-gray-100 hover:shadow-lg transition-shadow"
+                className="p-6 text-center rounded-lg border border-gray-100 border-t-2 border-t-primary hover:shadow-lg transition-shadow"
               >
-                <div className="w-12 h-12 mx-auto mb-4 bg-primary/10 rounded-full flex items-center justify-center text-primary font-bold text-lg">
-                  {i + 1}
-                </div>
                 <h3 className="font-semibold text-gray-900 mb-2">{adv.title}</h3>
                 <p className="text-sm text-gray-500">{adv.desc}</p>
               </div>
