@@ -1,4 +1,4 @@
-import { pageAlternates } from "@/lib/seo";
+import { absoluteUrl, pageAlternates } from "@/lib/seo";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { type Lang, t } from "@/lib/i18n";
@@ -7,6 +7,9 @@ import { getFeaturedProducts } from "@/data/products";
 import ProductCard from "@/components/ProductCard";
 import ScrollMotorShowcase from "@/components/ScrollMotorShowcase";
 
+const featuredMotorSlug = "cb-400-radial-piston-motor";
+const featuredMotorImage = "/images/cb-400.png";
+
 export async function generateMetadata({
   params,
 }: {
@@ -14,9 +17,22 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang } = await params;
   const l = (lang === "zh" || lang === "en" ? lang : "en") as Lang;
+  const title = t(l, "site.title") as string;
+  const description = t(l, "site.description") as string;
   return {
-    title: { absolute: t(l, "site.title") as string },
-    description: t(l, "site.description") as string,
+    title: { absolute: title },
+    description,
+    openGraph: {
+      title,
+      description,
+      siteName: "ChuanQi Hydraulic",
+      locale: l === "zh" ? "zh_CN" : "en_US",
+      type: "website",
+      images: [{
+        url: absoluteUrl(featuredMotorImage),
+        alt: l === "zh" ? "ChuanQi CB 400 径向柱塞液压马达" : "ChuanQi CB 400 Radial Piston Hydraulic Motor",
+      }],
+    },
     alternates: pageAlternates(l, ""),
   };
 }
@@ -29,10 +45,27 @@ export default async function HomePage({
   const { lang } = await params;
   const l = (lang === "zh" || lang === "en" ? lang : "en") as Lang;
   const featured = getFeaturedProducts();
+  const featuredMotor = featured.find((product) => product.slug === featuredMotorSlug);
+  const homepageProducts = featuredMotor
+    ? [
+        { ...featuredMotor, images: [featuredMotorImage] },
+        ...featured.filter((product) => product.slug !== featuredMotorSlug),
+      ]
+    : featured;
+  const pageImage = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    url: absoluteUrl(`/${l}`),
+    primaryImageOfPage: absoluteUrl(featuredMotorImage),
+  };
   const advantages = t(l, "home.advantages") as { title: string; desc: string }[];
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pageImage).replace(/</g, "\\u003c") }}
+      />
       {/* Hero Section */}
       <section className="relative bg-slate-950 text-white min-h-[520px] lg:min-h-[610px] flex items-center">
         {/* Hero background image */}
@@ -114,7 +147,7 @@ export default async function HomePage({
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {featured.map((product) => (
+            {homepageProducts.map((product) => (
               <ProductCard key={product.slug} product={product} lang={l} />
             ))}
           </div>
