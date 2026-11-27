@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import Script from "next/script";
+import { SITE_URL, absoluteUrl, pageAlternates } from "@/lib/seo";
+import { productSeo } from "@/data/product-seo";
 import { type Lang, t } from "@/lib/i18n";
 import { getProductBySlug, getProductsByCategory } from "@/data/products";
 import ProductCard from "@/components/ProductCard";
@@ -14,8 +15,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang, slug } = await params;
   const product = getProductBySlug(slug);
-  if (!product) return { title: "Product Not Found" };
+  if (!product) notFound();
   const l = (lang === "zh" || lang === "en" ? lang : "en") as Lang;
+
+  const seo = l === "en" ? productSeo[product.slug] : undefined;
 
   const keywordsEn = [
     product.name.en,
@@ -38,23 +41,17 @@ export async function generateMetadata({
   ];
 
   return {
-    title: `${product.name[l]} | ChuanQi Hydraulic`,
-    description: product.description[l],
+    title: seo?.title ?? product.name[l],
+    description: seo?.description ?? product.description[l],
     keywords: l === "zh" ? keywordsZh : keywordsEn,
     openGraph: {
-      title: product.name[l],
-      description: product.description[l],
+      title: seo?.title ?? product.name[l],
+      description: seo?.description ?? product.description[l],
       images: [{ url: product.images[0], width: 800, height: 600, alt: product.name[l] }],
       type: "website",
       locale: l === "zh" ? "zh_CN" : "en_US",
     },
-    alternates: {
-      canonical: `/${l}/products/${product.slug}`,
-      languages: {
-        en: `/en/products/${product.slug}`,
-        zh: `/zh/products/${product.slug}`,
-      },
-    },
+    alternates: pageAlternates(l, `/products/${product.slug}`),
   };
 }
 
@@ -71,9 +68,11 @@ export default async function ProductDetailPage({
     notFound();
   }
 
-  const relatedProducts = getProductsByCategory(product.category).filter(
-    (p) => p.slug !== product.slug
-  );
+  const seo = l === "en" ? productSeo[product.slug] : undefined;
+  const family = product.slug.split("-")[0];
+  const relatedProducts = getProductsByCategory(product.category)
+    .filter((p) => p.slug !== product.slug)
+    .sort((a, b) => Number(b.slug.startsWith(`${family}-`)) - Number(a.slug.startsWith(`${family}-`)));
 
   const jsonLd = [
     {
@@ -84,19 +83,19 @@ export default async function ProductDetailPage({
           "@type": "ListItem",
           position: 1,
           name: t(l, "nav.home") as string,
-          item: `https://chuanqipower.com/${l}`,
+          item: absoluteUrl(`/${l}`),
         },
         {
           "@type": "ListItem",
           position: 2,
           name: t(l, "nav.products") as string,
-          item: `https://chuanqipower.com/${l}/products`,
+          item: absoluteUrl(`/${l}/products`),
         },
         {
           "@type": "ListItem",
           position: 3,
           name: product.name[l],
-          item: `https://chuanqipower.com/${l}/products/${product.slug}`,
+          item: absoluteUrl(`/${l}/products/${product.slug}`),
         },
       ],
     },
@@ -105,7 +104,9 @@ export default async function ProductDetailPage({
       "@type": "Product",
       name: product.name[l],
       description: product.description[l],
-      image: product.images[0],
+      image: product.images.map(absoluteUrl),
+      url: absoluteUrl(`/${l}/products/${product.slug}`),
+      "@id": `${absoluteUrl(`/${l}/products/${product.slug}`)}#product`,
       category: product.category,
       sku: product.slug,
       brand: {
@@ -114,22 +115,18 @@ export default async function ProductDetailPage({
       },
       manufacturer: {
         "@type": "Organization",
+        "@id": `${SITE_URL}/#organization`,
         name: l === "zh" ? "宁波传祺液压有限公司" : "ChuanQi Hydraulic",
-      },
-      offers: {
-        "@type": "Offer",
-        availability: "https://schema.org/InStock",
-        itemCondition: "https://schema.org/NewCondition",
       },
     },
   ];
 
   return (
     <>
-      <Script
+      <script
         id="product-jsonld"
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       {/* Breadcrumb */}
@@ -151,7 +148,7 @@ export default async function ProductDetailPage({
         <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden self-start aspect-[4/3]">
           <img
             src={product.images[0] || "/images/product-placeholder.svg"}
-            alt={product.name[l]}
+            alt={seo?.title ?? product.name[l]}
             className="w-full h-full object-contain p-8"
           />
         </div>
@@ -159,10 +156,10 @@ export default async function ProductDetailPage({
         {/* Info */}
         <div>
           <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950 text-balance">
-            {product.name[l]}
+            {seo?.title ?? product.name[l]}
           </h1>
           <p className="mt-4 text-gray-600 leading-relaxed">
-            {product.description[l]}
+            {seo ? `${seo.description} ` : ""}{product.description[l]}
           </p>
 
           {/* Features */}

@@ -1,3 +1,4 @@
+import { pageAlternates } from "@/lib/seo";
 import type { Metadata } from "next";
 import { type Lang, t } from "@/lib/i18n";
 import InquiryForm from "@/components/InquiryForm";
@@ -12,13 +13,7 @@ export async function generateMetadata({
   return {
     title: t(l, "contact.title") as string,
     description: t(l, "contact.subtitle") as string,
-    alternates: {
-      canonical: `/${l}/contact`,
-      languages: {
-        en: "/en/contact",
-        zh: "/zh/contact",
-      },
-    },
+    alternates: pageAlternates(l, "/contact"),
   };
 }
 

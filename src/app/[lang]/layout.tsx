@@ -1,4 +1,5 @@
-import Script from "next/script";
+import { notFound } from "next/navigation";
+import { SITE_URL, absoluteUrl } from "@/lib/seo";
 import type { Metadata } from "next";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -10,6 +11,7 @@ export async function generateMetadata({
   params: Promise<{ lang: string }>;
 }): Promise<Metadata> {
   const { lang } = await params;
+  if (lang !== "en" && lang !== "zh") notFound();
   const l = (lang === "zh" || lang === "en" ? lang : "en") as Lang;
   return {
     title: t(l, "site.title") as string,
@@ -25,12 +27,6 @@ export async function generateMetadata({
       locale: l === "zh" ? "zh_CN" : "en_US",
       type: "website",
     },
-    alternates: {
-      languages: {
-        en: "/en",
-        zh: "/zh",
-      },
-    },
   };
 }
 
@@ -42,11 +38,12 @@ export default async function LangLayout({
   params: Promise<{ lang: string }>;
 }) {
   const { lang } = await params;
+  if (lang !== "en" && lang !== "zh") notFound();
   const l = (lang === "zh" || lang === "en" ? lang : "en") as Lang;
 
   return (
     <>
-      <Script
+      <script
         id="organization-jsonld"
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -56,8 +53,9 @@ export default async function LangLayout({
             name: l === "zh" ? "宁波传祺液压有限公司" : "Ningbo ChuanQi Hydraulic Co., Ltd.",
             alternateName: "ChuanQi Hydraulic",
             description: t(l, "site.description"),
-            url: "https://chuanqipower.com",
-            logo: "https://chuanqipower.com/images/logo.png",
+            "@id": `${SITE_URL}/#organization`,
+            url: SITE_URL,
+            logo: absoluteUrl("/images/logo.png"),
             address: {
               "@type": "PostalAddress",
               addressLocality: "Ningbo",
@@ -70,10 +68,7 @@ export default async function LangLayout({
               contactType: "sales",
               availableLanguage: ["Chinese", "English"],
             },
-            sameAs: [
-              "https://chuanqipower.com",
-            ],
-          }),
+          }).replace(/</g, "\\u003c"),
         }}
       />
       <Header lang={l} />

@@ -1,38 +1,23 @@
 import { products } from "@/data/products";
+import { productSeo } from "@/data/product-seo";
+import { absoluteUrl } from "@/lib/seo";
 import type { MetadataRoute } from "next";
 
-const BASE_URL = "https://chuanqipower.com";
-
 export default function sitemap(): MetadataRoute.Sitemap {
-  const langs = ["zh", "en"];
-
-  // Static pages
-  const staticPages = ["", "/products", "/about", "/contact"];
-
-  const staticEntries: MetadataRoute.Sitemap = [];
-  for (const lang of langs) {
-    for (const page of staticPages) {
-      staticEntries.push({
-        url: `${BASE_URL}/${lang}${page}`,
-        lastModified: new Date(),
-        changeFrequency: page === "" ? "daily" : "weekly",
-        priority: page === "" ? 1 : 0.8,
-      });
+  const entries: MetadataRoute.Sitemap = [];
+  for (const lang of ["zh", "en"]) {
+    for (const path of ["", "/products", "/about", "/contact"]) {
+      // Historical content dates are unverified: omit optional lastmod rather than invent one.
+      entries.push({ url: absoluteUrl(`/${lang}${path}`) });
     }
-  }
-
-  // Product pages
-  const productEntries: MetadataRoute.Sitemap = [];
-  for (const lang of langs) {
+    // The public product routes and sitemap share this complete product catalogue.
     for (const product of products) {
-      productEntries.push({
-        url: `${BASE_URL}/${lang}/products/${product.slug}`,
-        lastModified: new Date(),
-        changeFrequency: "monthly" as const,
-        priority: 0.6,
+      const updatedAt = lang === "en" ? productSeo[product.slug]?.updatedAt : undefined;
+      entries.push({
+        url: absoluteUrl(`/${lang}/products/${product.slug}`),
+        ...(updatedAt ? { lastModified: updatedAt } : {}),
       });
     }
   }
-
-  return [...staticEntries, ...productEntries];
+  return entries;
 }

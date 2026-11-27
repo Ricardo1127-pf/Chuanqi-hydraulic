@@ -1,8 +1,10 @@
 import { headers } from "next/headers";
 import type { Metadata } from "next";
 import "./globals.css";
+import { SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "ChuanQi Hydraulic - Radial Piston Hydraulic Motors",
     template: "%s | ChuanQi Hydraulic",
@@ -25,13 +27,6 @@ export const metadata: Metadata = {
     "ChuanQi Hydraulic",
     "China hydraulic motor manufacturer",
   ],
-  robots: "index, follow",
-  verification: {
-    google: "YOUR_GOOGLE_SEARCH_CONSOLE_CODE",
-    other: {
-      "baidu-site-verification": ["YOUR_BAIDU_CODE"],
-    },
-  },
 };
 
 export default async function RootLayout({

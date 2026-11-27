@@ -1,3 +1,4 @@
+import { absoluteUrl } from "@/lib/seo";
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
@@ -6,9 +7,9 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/api/", "/_next/"],
+        disallow: ["/api/"],
       },
     ],
-    sitemap: "https://chuanqipower.com/sitemap.xml",
+    sitemap: absoluteUrl("/sitemap.xml"),
   };
 }

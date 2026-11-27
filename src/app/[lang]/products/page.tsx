@@ -1,3 +1,4 @@
+import { pageAlternates } from "@/lib/seo";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { type Lang, t } from "@/lib/i18n";
@@ -15,13 +16,7 @@ export async function generateMetadata({
   return {
     title: t(l, "products.title") as string,
     description: t(l, "products.subtitle") as string,
-    alternates: {
-      canonical: `/${l}/products`,
-      languages: {
-        en: "/en/products",
-        zh: "/zh/products",
-      },
-    },
+    alternates: pageAlternates(l, "/products"),
   };
 }
 
