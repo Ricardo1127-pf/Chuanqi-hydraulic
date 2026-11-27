@@ -36,11 +36,16 @@ const entries = [...xml.text.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(m => m[1])
 const urls = entries.map(e => e.match(/<loc>([^<]+)<\/loc>/)[1]);
 const source = await readFile(new URL('../src/data/products.ts', import.meta.url), 'utf8');
 const slugs = [...source.matchAll(/slug: '([^']+)'/g)].map(m => m[1]);
-const expected = ['en', 'zh'].flatMap(lang => ['', '/products', '/about', '/contact', '/manufacturing', '/applications', '/resources', '/motor-spare-parts', '/repair-kits', ...slugs.map(s => `/products/${s}`)].map(p => `${origin}/${lang}${p}`));
+const registry = await readFile(new URL('../src/data/articles.ts', import.meta.url), 'utf8');
+const today = new Date().toISOString().slice(0, 10);
+const publicArticles = [...registry.matchAll(/"slug": "([^"]+)",[\s\S]*?"publishedAt": (null|"[\d-]+")/g)]
+  .filter(m => m[2] !== 'null' && JSON.parse(m[2]) <= today).map(m => `/articles/${m[1]}`);
+const articlePaths = publicArticles.length ? ['/articles', ...publicArticles] : [];
+const expected = ['en', 'zh'].flatMap(lang => ['', '/products', '/about', '/contact', ...articlePaths, ...slugs.map(s => `/products/${s}`)].map(p => `${origin}/${lang}${p}`));
 check(urls.length === new Set(urls).size, 'unique sitemap URLs');
 check(JSON.stringify([...urls].sort()) === JSON.stringify(expected.sort()), 'sitemap covers all public product routes and static pages');
 check((await request('/sitemap.xml')).text === xml.text, 'lastmod stable across requests');
-const dated = entries.filter(e => e.includes('<lastmod>'));
+const dated = entries.filter(e => e.includes('<lastmod>') && e.includes('/products/'));
 check(dated.length === 44, 'both languages of the 22 edited products carry an editorial lastmod');
 for (const entry of dated) {
   check((/\/(en|zh)\/products\//).test(entry), 'lastmod attached to edited language');
@@ -100,7 +105,7 @@ for (const url of urls) {
   }
   for (const img of tags(r.text,'img')) {
     check(Boolean(img.alt), `${path}: image alt text`);
-    if (img.src?.startsWith('/')) resources.add(img.src);
+    if (img.src?.startsWith('/')) resources.add(img.src.replaceAll("&amp;", "&"));
   }
   for (const link of links) if (link.rel === 'stylesheet' && link.href.startsWith('/')) resources.add(link.href);
   for (const script of tags(r.text,'script')) if (script.src?.startsWith('/')) resources.add(script.src);
@@ -111,6 +116,16 @@ for (const path of internalLinks) {
   if (!urls.includes(origin + path)) check((await request(path)).status === 200, `${path}: extra internal link resolves`);
 }
 for (const path of resources) check((await request(path)).status === 200, `${path}: resource 200`);
+for (const lang of ['en', 'zh']) {
+  await redirect(`/${lang}/manufacturing`, `/${lang}/about#manufacturing-capabilities`);
+  await redirect(`/${lang}/resources`, `/${lang}/articles`);
+  await redirect(`/${lang}/motor-spare-parts`, `/${lang}/products?category=parts`);
+  await redirect(`/${lang}/repair-kits`, `/${lang}/products?category=repair-kits`);
+  check((await request(`/${lang}/applications`, {'user-agent':'Googlebot'})).status === 404, 'retired applications route is 404');
+  for (const [, slug] of registry.matchAll(/"slug": "([^"]+)"/g)) {
+    if (!publicArticles.includes(`/articles/${slug}`)) check((await request(`/${lang}/articles/${slug}`, {'user-agent':'Googlebot'})).status === 404, 'production cannot access draft');
+  }
+}
 const robots = await request('/robots.txt');
 check(robots.status === 200 && robots.text.includes(`Sitemap: ${origin}/sitemap.xml`), 'robots sitemap domain');
 check(robots.text.includes('Disallow: /api/') && !robots.text.includes('Disallow: /_next/'), 'robots permits Next assets and retains API rule');

@@ -30,10 +30,17 @@ export default async function ProductsPage({
   const { lang } = await params;
   const l = (lang === "zh" || lang === "en" ? lang : "en") as Lang;
   const { category, q } = await searchParams;
-  const activeCategory = CATEGORIES.find(({ key }) => key === category)?.key;
+  const filters = [
+    ...CATEGORIES.filter((item) => item.key !== "parts"),
+    { key: "parts", name: { zh: "马达维修零部件", en: "Motor Spare Parts" } },
+    { key: "repair-kits", name: { zh: "维修套件", en: "Repair Kits" } },
+  ];
+  const activeCategory = filters.find(({ key }) => key === category)?.key;
+  const partsFilter = activeCategory === "parts" || activeCategory === "repair-kits";
   const query = typeof q === "string" ? q.trim() : "";
   const terms = query.toLowerCase().split(/[ -]+/).filter(Boolean);
-  const products = getProductsByCategory(activeCategory).filter((product) => {
+  const products = getProductsByCategory(partsFilter ? "parts" : activeCategory).filter((product) => {
+    if (activeCategory === "repair-kits" && product.slug !== "seal-kit-ca-cb") return false;
     const searchable = [product.slug, product.name.zh, product.name.en].join(" ").toLowerCase();
     return terms.every((term) => searchable.includes(term));
   });
@@ -41,13 +48,6 @@ export default async function ProductsPage({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       {/* Page Header */}
-      <nav aria-label={l === "zh" ? "采购分类" : "Purchasing categories"} className="mb-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-primary">
-        <Link href={`/${l}/products?category=hydraulic-motor`}>{l === "zh" ? "液压马达" : "Hydraulic Motors"}</Link>
-        <Link href={`/${l}/motor-spare-parts`}>{l === "zh" ? "马达维修配件" : "Motor Spare Parts"}</Link>
-        <Link href={`/${l}/products?category=hydraulic-pump`}>{l === "zh" ? "液压泵" : "Hydraulic Pumps"}</Link>
-        <Link href={`/${l}/products?category=hydraulic-valve`}>{l === "zh" ? "液压阀" : "Hydraulic Valves"}</Link>
-        <Link href={`/${l}/repair-kits`}>{l === "zh" ? "维修套件" : "Repair Kits"}</Link>
-      </nav>
       <div className="page-intro">
         <h1 className="text-3xl font-bold text-gray-900">
           {t(l, "products.title") as string}
@@ -79,7 +79,7 @@ export default async function ProductsPage({
         >
           {t(l, "products.allCategories") as string}
         </Link>
-        {CATEGORIES.map((cat) => (
+        {filters.map((cat) => (
           <Link
             key={cat.key}
             href={{ pathname: `/${l}/products`, query: { category: cat.key, ...(query ? { q: query } : {}) } }}
@@ -93,6 +93,13 @@ export default async function ProductsPage({
           </Link>
         ))}
       </div>
+
+      {partsFilter && (
+        <div className="mb-6 rounded-xl border border-slate-200 bg-white p-5">
+          <p className="mb-2 text-sm text-slate-700">{l === "zh" ? "请提供完整马达型号、零件或套件编号及数量。具体配套和套件内容按型号核对。" : "Include the full motor model, part or kit number and quantity. Fitment and kit contents are confirmed for the specific unit."}</p>
+          <Link href={`/${l}/contact?type=parts#inquiry`} className="text-sm font-semibold text-primary underline">{l === "zh" ? "维修配件询价" : "Request a Parts Quote"}</Link>
+        </div>
+      )}
 
       <p className="mb-4 text-sm font-medium text-slate-600">{l === "zh" ? `共 ${products.length} 款产品` : `${products.length} ${products.length === 1 ? "product" : "products"}`}</p>
       {products.length > 0 ? (

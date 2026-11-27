@@ -1,3 +1,5 @@
+import { getVisibleArticles } from "@/data/articles";
+import ArticleCards from "@/components/ArticleCards";
 import { absoluteUrl, pageAlternates } from "@/lib/seo";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -44,6 +46,7 @@ export default async function HomePage({
 }) {
   const { lang } = await params;
   const l = (lang === "zh" || lang === "en" ? lang : "en") as Lang;
+  const latestArticles = getVisibleArticles().slice(0, 3);
   const featured = getFeaturedProducts();
   const featuredMotor = featured.find((product) => product.slug === featuredMotorSlug);
   const homepageProducts = featuredMotor
@@ -164,6 +167,18 @@ export default async function HomePage({
           </div>
         </div>
       </section>
+
+      {latestArticles.length > 0 && (
+        <section className="bg-white py-16" aria-labelledby="latest-articles">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-5">
+              <h2 id="latest-articles" className="text-3xl font-bold text-slate-950">{l === "zh" ? "最新技术文章" : "Latest Technical Articles"}</h2>
+              <Link href={`/${l}/articles`} className="font-semibold text-primary underline">{l === "zh" ? "查看全部文章" : "All articles"}</Link>
+            </div>
+            <ArticleCards articles={latestArticles} lang={l} />
+          </div>
+        </section>
+      )}
 
       {/* Advantages */}
       <section className="py-16 bg-white">

@@ -16,10 +16,8 @@ export default function Header({ lang }: { lang: Lang }) {
   const navItems = [
     { href: `/${lang}`, label: t(lang, "nav.home") as string },
     { href: `/${lang}/products`, label: t(lang, "nav.products") as string },
+    { href: `/${lang}/articles`, label: t(lang, "nav.articles") as string },
     { href: `/${lang}/about`, label: t(lang, "nav.about") as string },
-    { href: `/${lang}/manufacturing`, label: lang === "zh" ? "制造能力" : "Manufacturing" },
-    { href: `/${lang}/applications`, label: lang === "zh" ? "行业应用" : "Applications" },
-    { href: `/${lang}/resources`, label: lang === "zh" ? "技术资料" : "Resources" },
     { href: `/${lang}/contact`, label: t(lang, "nav.contact") as string },
   ];
 

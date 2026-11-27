@@ -1,4 +1,4 @@
-import { marketPaths } from "@/data/market-sections";
+import { getPublishedArticles } from "@/data/articles";
 import { products } from "@/data/products";
 import { productSeo } from "@/data/product-seo";
 import { absoluteUrl } from "@/lib/seo";
@@ -32,10 +32,14 @@ const brandRevisionSlugs = new Set([
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
+  const articles = getPublishedArticles();
   for (const lang of ["zh", "en"]) {
-    for (const path of ["", "/products", "/about", "/contact", ...marketPaths]) {
+    for (const path of ["", "/products", "/about", "/contact", ...(articles.length ? ["/articles"] : [])]) {
       // Historical content dates are unverified: omit optional lastmod rather than invent one.
       entries.push({ url: absoluteUrl(`/${lang}${path}`) });
+    }
+    for (const article of articles) {
+      entries.push({ url: absoluteUrl(`/${lang}/articles/${article.slug}`), lastModified: article.publishedAt! });
     }
     // The public product routes and sitemap share this complete product catalogue.
     for (const product of products) {

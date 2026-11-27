@@ -1,3 +1,5 @@
+import { getVisibleArticles } from "@/data/articles";
+import { getProductApplication } from "@/data/product-application";
 import ProductView from "@/components/ProductView";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -71,6 +73,8 @@ export default async function ProductDetailPage({
 
   const seo = l === "en" ? productSeo[product.slug] : undefined;
   const isChuanQiMotor = product.category === "hydraulic-motor";
+  const application = isChuanQiMotor ? getProductApplication(product.slug, l) : undefined;
+  const guide = getVisibleArticles().find((item) => item.slug === application?.guide);
   const family = product.slug.split("-")[0];
   const relatedProducts = getProductsByCategory(product.category)
     .filter((p) => p.slug !== product.slug)
@@ -214,6 +218,14 @@ export default async function ProductDetailPage({
           </table>
         </div>
       </div>
+
+      {application && (
+        <section className="mb-12 rounded-xl border border-slate-200 bg-white p-6">
+          <h2 className="text-xl font-bold text-slate-950">{l === "zh" ? "应用与选型" : "Application and Selection"}</h2>
+          <p className="mt-3 leading-relaxed text-slate-700">{application.text}</p>
+          {guide && <Link href={`/${l}/articles/${guide.slug}`} className="mt-3 inline-block font-semibold text-primary underline">{guide[l].title}</Link>}
+        </section>
+      )}
 
       {/* Inquiry Form Section */}
       <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 mb-16">

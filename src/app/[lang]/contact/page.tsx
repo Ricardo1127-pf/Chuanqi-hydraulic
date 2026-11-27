@@ -54,6 +54,9 @@ export default async function ContactPage({
           <h2 className="text-xl font-bold text-gray-900 mb-6">
             {t(l, "contact.formTitle") as string}
           </h2>
+          {inquiryType === "distributor" && (
+            <p className="mb-5 text-sm leading-relaxed text-slate-600">{l === "zh" ? "合作询价请注明服务地区、主营产品及希望合作的型号或配件范围。" : "For distribution enquiries, include your market, current product lines and the motor or parts range you want to discuss."}</p>
+          )}
           <InquiryForm key={inquiryType ?? "default"} lang={l} defaultType={inquiryType} />
         </div>
 

@@ -24,16 +24,15 @@ export default async function AboutPage({
 }) {
   const { lang } = await params;
   const l = (lang === "zh" || lang === "en" ? lang : "en") as Lang;
-  const values = t(l, "about.values") as { title: string; desc: string }[];
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       {/* Page Header */}
       <div className="page-intro">
-        <h1 className="text-3xl font-bold text-gray-900">
+        <h1>
           {t(l, "about.title") as string}
         </h1>
-        <p className="mt-2 text-gray-500">{t(l, "about.subtitle") as string}</p>
+        <p>{t(l, "about.subtitle") as string}</p>
       </div>
 
       {/* Intro */}
@@ -55,36 +54,19 @@ export default async function AboutPage({
         </div>
       </div>
 
-      {/* Mission */}
-      <div className="bg-primary text-white rounded-2xl p-8 sm:p-12 mb-20">
-        <h2 className="text-2xl font-bold mb-4">
-          {t(l, "about.missionTitle") as string}
-        </h2>
-        <p className="text-blue-100 text-lg leading-relaxed">
-          {t(l, "about.mission") as string}
-        </p>
-      </div>
-
-      {/* Values */}
-      <div className="mb-16">
-        <h2 className="text-2xl font-bold text-gray-900 text-center mb-10">
-          {t(l, "about.valuesTitle") as string}
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {values.map((v, i) => (
-            <div
-              key={i}
-              className="p-6 bg-white border border-slate-200 rounded-xl hover:shadow-lg transition-shadow"
-            >
-              <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center text-primary font-bold mb-4">
-                {i + 1}
-              </div>
-              <h3 className="font-semibold text-gray-900 mb-2">{v.title}</h3>
-              <p className="text-sm text-gray-500">{v.desc}</p>
-            </div>
-          ))}
+      <section className="mb-12" aria-labelledby="manufacturing-capabilities">
+        <h2 id="manufacturing-capabilities" className="mb-5 text-2xl font-bold text-slate-950">{l === "zh" ? "马达制造与零部件加工" : "Motor Manufacturing and Component Machining"}</h2>
+        <div className="grid gap-5 md:grid-cols-2">
+          <div className="rounded-xl border border-slate-200 bg-white p-6">
+            <h3 className="font-bold text-slate-950">{l === "zh" ? "液压马达整机" : "Complete Hydraulic Motors"}</h3>
+            <p className="mt-2 leading-relaxed text-slate-700">{l === "zh" ? "生产 ChuanQi 径向柱塞液压马达。采购整机时，可提供完整型号，或说明设备转速、负载及安装接口。" : "We manufacture ChuanQi radial piston hydraulic motors. For a quote, send the full model code or the machine speed, load and mounting interface."}</p>
+          </div>
+          <div className="rounded-xl border border-slate-200 bg-white p-6">
+            <h3 className="font-bold text-slate-950">{l === "zh" ? "内部零件与维修配件" : "Internal Components and Spare Parts"}</h3>
+            <p className="mt-2 leading-relaxed text-slate-700">{l === "zh" ? "加工马达内部零件并供应维修配件。询价时可提供件号、数量和已有图纸版本。如需检验记录或验收文件，请随需求说明。" : "We machine internal motor components and supply repair parts. Include the part number, quantity and drawing revision. List any inspection records or acceptance documents required."}</p>
+          </div>
         </div>
-      </div>
+      </section>
 
       {/* CTA */}
       <div className="text-center">

@@ -17,6 +17,7 @@ const dict = {
       description: '传祺液压专业制造 ChuanQi CA、CB、CBP、CBM、MB 系列低速大扭矩径向柱塞液压马达，提供马达维修配件、液压泵、液压阀及液压绞车，面向全球工业采购客户。',
     },
     nav: {
+      articles: '技术文章',
       home: '首页',
       products: '产品中心',
       about: '关于我们',
@@ -106,6 +107,7 @@ const dict = {
       description: 'ChuanQi manufactures CA, CB, CBP, CBM and MB radial piston hydraulic motors. Request a factory-direct quote for complete motors and repair parts worldwide.',
     },
     nav: {
+      articles: 'Articles',
       home: 'Home',
       products: 'Products',
       about: 'About Us',

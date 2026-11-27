@@ -38,6 +38,7 @@ export default function Footer({ lang }: { lang: Lang }) {
                   {t(lang, "nav.products") as string}
                 </Link>
               </li>
+              <li><Link href={`/${lang}/articles`} className="text-sm hover:text-white transition-colors">{t(lang, "nav.articles") as string}</Link></li>
               <li>
                 <Link href={`/${lang}/about`} className="text-sm hover:text-white transition-colors">
                   {t(lang, "nav.about") as string}
