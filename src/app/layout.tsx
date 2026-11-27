@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     template: "%s | ChuanQi Hydraulic",
   },
   description:
-    "ChuanQi Hydraulic manufactures CA, CB, CBP, CBM, MB series low speed high torque radial piston hydraulic motors. Also hydraulic pumps, valves, winches. Factory-direct, global shipping.",
+    "ChuanQi manufactures CA, CB, CBP, CBM and MB radial piston hydraulic motors. Request a factory-direct quote for complete motors and repair parts worldwide.",
   keywords: [
     "radial piston hydraulic motor",
     "LSHT hydraulic motor",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     "CB hydraulic motor",
     "CBP hydraulic motor",
     "CBM hydraulic motor",
-    "MB Marathon motor",
+    "ChuanQi MB hydraulic motor",
     "hydraulic winch",
     "hydraulic pump",
     "hydraulic valve",

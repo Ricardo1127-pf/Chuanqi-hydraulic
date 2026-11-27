@@ -1,3 +1,6 @@
+import Link from "next/link";
+import SalesLinks from "@/components/SalesLinks";
+import { inquiryLabels, inquiryTypes, parseInquiryType } from "@/lib/inquiry";
 import { pageAlternates } from "@/lib/seo";
 import type { Metadata } from "next";
 import { type Lang, t } from "@/lib/i18n";
@@ -19,31 +22,39 @@ export async function generateMetadata({
 
 export default async function ContactPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ lang: string }>;
+  searchParams: Promise<{ type?: string | string[] }>;
 }) {
   const { lang } = await params;
   const l = (lang === "zh" || lang === "en" ? lang : "en") as Lang;
+
+  const inquiryType = parseInquiryType((await searchParams).type);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       {/* Page Header */}
       <div className="page-intro">
-        <h1 className="text-3xl font-bold text-gray-900">
+        <h1>
           {t(l, "contact.title") as string}
         </h1>
-        <p className="mt-2 text-gray-500">
+        <p>
           {t(l, "contact.subtitle") as string}
         </p>
       </div>
 
+      <nav aria-label={l === "zh" ? "联系销售" : "Contact Sales"} className="mb-5 flex flex-wrap gap-3">
+        {inquiryTypes.map((type) => <Link key={type} href={`/${l}/contact?type=${type}#inquiry`} className="rounded-lg border border-primary px-4 py-2 font-semibold text-primary">{inquiryLabels[l][type]}</Link>)}
+      </nav>
+      <SalesLinks lang={l} email={t(l, "contact.emailValue") as string} whatsapp={t(l, "contact.whatsappValue") as string} />
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
         {/* Form */}
-        <div className="lg:col-span-2 bg-white border border-slate-200 rounded-xl shadow-sm p-6 sm:p-8">
+        <div id="inquiry" className="scroll-mt-28 lg:col-span-2 bg-white border border-slate-200 rounded-xl shadow-sm p-6 sm:p-8">
           <h2 className="text-xl font-bold text-gray-900 mb-6">
             {t(l, "contact.formTitle") as string}
           </h2>
-          <InquiryForm lang={l} />
+          <InquiryForm key={inquiryType ?? "default"} lang={l} defaultType={inquiryType} />
         </div>
 
         {/* Contact Info */}

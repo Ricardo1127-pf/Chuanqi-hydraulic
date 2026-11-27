@@ -36,14 +36,14 @@ const entries = [...xml.text.matchAll(/<url>([\s\S]*?)<\/url>/g)].map(m => m[1])
 const urls = entries.map(e => e.match(/<loc>([^<]+)<\/loc>/)[1]);
 const source = await readFile(new URL('../src/data/products.ts', import.meta.url), 'utf8');
 const slugs = [...source.matchAll(/slug: '([^']+)'/g)].map(m => m[1]);
-const expected = ['en', 'zh'].flatMap(lang => ['', '/products', '/about', '/contact', ...slugs.map(s => `/products/${s}`)].map(p => `${origin}/${lang}${p}`));
+const expected = ['en', 'zh'].flatMap(lang => ['', '/products', '/about', '/contact', '/manufacturing', '/applications', '/resources', '/motor-spare-parts', '/repair-kits', ...slugs.map(s => `/products/${s}`)].map(p => `${origin}/${lang}${p}`));
 check(urls.length === new Set(urls).size, 'unique sitemap URLs');
 check(JSON.stringify([...urls].sort()) === JSON.stringify(expected.sort()), 'sitemap covers all public product routes and static pages');
 check((await request('/sitemap.xml')).text === xml.text, 'lastmod stable across requests');
 const dated = entries.filter(e => e.includes('<lastmod>'));
-check(dated.length === 5, 'only the five edited English products have verified lastmod dates');
+check(dated.length === 44, 'both languages of the 22 edited products carry an editorial lastmod');
 for (const entry of dated) {
-  check(entry.includes('/en/products/'), 'lastmod attached to edited language');
+  check((/\/(en|zh)\/products\//).test(entry), 'lastmod attached to edited language');
   check(entry.includes('<lastmod>2026-11-27</lastmod>'), 'lastmod is editorial edit date');
 }
 
@@ -55,6 +55,8 @@ for (const url of urls) {
   const lang = path.split('/')[1];
   const r = await request(path, { 'user-agent': 'Googlebot' });
   check(r.status === 200, `${path}: 200`);
+  const copy = r.text.replace(/mb-(?:400|800|1600|3200)-marathon-motor/g, 'legacy-mb-url');
+  check(!/h[äa]gglunds|赫格隆|赫格伦|博世力士乐|rexroth|poclain|staffa|marathon|viking|quantum power|magnum|全球最大|世界第一|world(?:'|&#x27;|&apos;)s largest|原厂品质|OEM quality/i.test(copy), `${path}: no flagged brand or superiority claim outside legacy URLs`);
   check(!/noindex|none/i.test(r.headers.get('x-robots-tag') || ''), `${path}: indexable response`);
   const metas = tags(r.text, 'meta');
   check(!metas.some(m => /^(robots|googlebot)$/.test(m.name) && /noindex|none/i.test(m.content)), `${path}: indexable metadata`);
@@ -78,6 +80,13 @@ for (const url of urls) {
     metadata.push({path,title:title[0],description:description[0].content});
     const product = graph.find(g => g['@type'] === 'Product');
     check(product?.url === url, `${path}: Product URL`);
+    if (product.category === 'hydraulic-motor') {
+      check(product.name.startsWith('ChuanQi '), `${path}: own-brand product name`);
+      check(product.brand?.name === 'ChuanQi' && product.manufacturer?.['@id'] === `${origin}/#organization`, `${path}: confirmed brand and manufacturer`);
+    } else {
+      check(!product.brand && !product.manufacturer, `${path}: no unsupported origin claims`);
+    }
+    check(!('sku' in product), `${path}: no slug represented as SKU`);
     check(!product.offers && !product.review && !product.aggregateRating, `${path}: no unsupported commercial claims`);
     check(product.image.every(i => i.startsWith(`${origin}/images/`)), `${path}: absolute product images`);
     check(graph.find(g => g['@type'] === 'BreadcrumbList')?.itemListElement.at(-1).item === url, `${path}: breadcrumb URL`);

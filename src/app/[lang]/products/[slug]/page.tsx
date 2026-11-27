@@ -1,3 +1,4 @@
+import ProductView from "@/components/ProductView";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -69,6 +70,7 @@ export default async function ProductDetailPage({
   }
 
   const seo = l === "en" ? productSeo[product.slug] : undefined;
+  const isChuanQiMotor = product.category === "hydraulic-motor";
   const family = product.slug.split("-")[0];
   const relatedProducts = getProductsByCategory(product.category)
     .filter((p) => p.slug !== product.slug)
@@ -108,21 +110,16 @@ export default async function ProductDetailPage({
       url: absoluteUrl(`/${l}/products/${product.slug}`),
       "@id": `${absoluteUrl(`/${l}/products/${product.slug}`)}#product`,
       category: product.category,
-      sku: product.slug,
-      brand: {
-        "@type": "Brand",
-        name: "ChuanQi Hydraulic",
-      },
-      manufacturer: {
-        "@type": "Organization",
-        "@id": `${SITE_URL}/#organization`,
-        name: l === "zh" ? "宁波传祺液压有限公司" : "ChuanQi Hydraulic",
-      },
+      ...(isChuanQiMotor ? {
+        brand: { "@type": "Brand", name: "ChuanQi" },
+        manufacturer: { "@id": `${SITE_URL}/#organization` },
+      } : {}),
     },
   ];
 
   return (
     <>
+      <ProductView slug={product.slug} lang={l} />
       <script
         id="product-jsonld"
         type="application/ld+json"
@@ -223,7 +220,7 @@ export default async function ProductDetailPage({
         <h2 className="text-xl font-bold text-gray-900 mb-6">
           {t(l, "contact.formTitle") as string}
         </h2>
-        <InquiryForm lang={l} defaultProduct={product.name[l]} />
+        <InquiryForm lang={l} defaultProduct={product.name[l]} defaultType={product.category === "parts" ? "parts" : "motor"} />
       </div>
 
       {/* Related Products */}

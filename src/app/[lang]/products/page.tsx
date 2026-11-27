@@ -41,6 +41,13 @@ export default async function ProductsPage({
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       {/* Page Header */}
+      <nav aria-label={l === "zh" ? "采购分类" : "Purchasing categories"} className="mb-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-primary">
+        <Link href={`/${l}/products?category=hydraulic-motor`}>{l === "zh" ? "液压马达" : "Hydraulic Motors"}</Link>
+        <Link href={`/${l}/motor-spare-parts`}>{l === "zh" ? "马达维修配件" : "Motor Spare Parts"}</Link>
+        <Link href={`/${l}/products?category=hydraulic-pump`}>{l === "zh" ? "液压泵" : "Hydraulic Pumps"}</Link>
+        <Link href={`/${l}/products?category=hydraulic-valve`}>{l === "zh" ? "液压阀" : "Hydraulic Valves"}</Link>
+        <Link href={`/${l}/repair-kits`}>{l === "zh" ? "维修套件" : "Repair Kits"}</Link>
+      </nav>
       <div className="page-intro">
         <h1 className="text-3xl font-bold text-gray-900">
           {t(l, "products.title") as string}

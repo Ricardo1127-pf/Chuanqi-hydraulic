@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { type Lang, t } from "@/lib/i18n";
 import LanguageSwitcher from "./LanguageSwitcher";
 
@@ -10,10 +10,16 @@ export default function Header({ lang }: { lang: Lang }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
 
+  // The shared root layout is retained during client-side locale navigation.
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+
   const navItems = [
     { href: `/${lang}`, label: t(lang, "nav.home") as string },
     { href: `/${lang}/products`, label: t(lang, "nav.products") as string },
     { href: `/${lang}/about`, label: t(lang, "nav.about") as string },
+    { href: `/${lang}/manufacturing`, label: lang === "zh" ? "制造能力" : "Manufacturing" },
+    { href: `/${lang}/applications`, label: lang === "zh" ? "行业应用" : "Applications" },
+    { href: `/${lang}/resources`, label: lang === "zh" ? "技术资料" : "Resources" },
     { href: `/${lang}/contact`, label: t(lang, "nav.contact") as string },
   ];
 
@@ -26,17 +32,17 @@ export default function Header({ lang }: { lang: Lang }) {
             <img
               src="/images/logo.png"
               alt="ChuanQi Hydraulic"
-              className="h-11 w-auto max-w-[45vw] object-contain lg:h-14"
+              className="h-11 w-auto max-w-[37vw] object-contain lg:h-14"
             />
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden xl:flex items-center gap-1">
             {navItems.map((item) => {
               const isActive =
                 pathname === item.href ||
                 (item.href !== `/${lang}` &&
-                  pathname.startsWith(item.href));
+                  pathname.startsWith(`${item.href}/`));
               return (
                 <Link
                   key={item.href}
@@ -58,7 +64,7 @@ export default function Header({ lang }: { lang: Lang }) {
             {/* Mobile menu button */}
             <button
               onClick={() => setMenuOpen(!menuOpen)}
-              className="md:hidden p-2 rounded-md text-gray-600 hover:bg-gray-100"
+              className="xl:hidden p-2 rounded-md text-gray-600 hover:bg-gray-100"
               aria-label={lang === "zh" ? "切换导航菜单" : "Toggle navigation"} aria-expanded={menuOpen}
             >
               {menuOpen ? (
@@ -76,7 +82,7 @@ export default function Header({ lang }: { lang: Lang }) {
 
         {/* Mobile Nav */}
         {menuOpen && (
-          <nav className="md:hidden pb-3 border-t border-gray-100">
+          <nav className="xl:hidden pb-3 border-t border-gray-100">
             {navItems.map((item) => (
               <Link
                 key={item.href}

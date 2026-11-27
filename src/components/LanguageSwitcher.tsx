@@ -19,7 +19,7 @@ export default function LanguageSwitcher({ currentLang }: { currentLang: Lang })
         <Link
           key={lang.code}
           href={getSwitchedPath(lang.code)}
-          className={`px-2 py-1 text-sm rounded transition-colors ${
+          className={`whitespace-nowrap px-1.5 py-1 text-xs sm:px-2 sm:text-sm rounded transition-colors ${
             currentLang === lang.code
               ? "bg-primary text-white"
               : "text-gray-600 hover:text-primary hover:bg-gray-100"

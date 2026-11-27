@@ -14,7 +14,7 @@ const dict = {
   zh: {
     site: {
       title: '宁波传祺液压 - 径向柱塞液压马达 | CA/CB/CBP/CBM/MB系列',
-      description: '宁波传祺液压有限公司专业生产CA、CB、CBP、CBM、MB系列径向柱塞液压马达，替代低速大扭矩液压马达，提供液压泵、液压阀、液压绞车。高品质，全球供应。',
+      description: '传祺液压专业制造 ChuanQi CA、CB、CBP、CBM、MB 系列低速大扭矩径向柱塞液压马达，提供马达维修配件、液压泵、液压阀及液压绞车，面向全球工业采购客户。',
     },
     nav: {
       home: '首页',
@@ -103,7 +103,7 @@ const dict = {
   en: {
     site: {
       title: 'Radial Piston Hydraulic Motors | CA CB CBP CBM MB Series - ChuanQi Hydraulic',
-      description: 'ChuanQi Hydraulic manufactures CA, CB, CBP, CBM, MB series low speed high torque radial piston hydraulic motors. Also supplies hydraulic pumps, valves, winches. Factory-direct quality, global shipping.',
+      description: 'ChuanQi manufactures CA, CB, CBP, CBM and MB radial piston hydraulic motors. Request a factory-direct quote for complete motors and repair parts worldwide.',
     },
     nav: {
       home: 'Home',
