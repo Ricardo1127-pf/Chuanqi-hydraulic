@@ -25,7 +25,7 @@ const articles: Article[] = [
     "productSlug": "ca-70-radial-piston-motor",
     "en": {
       "title": "How to Select a Low-Speed High-Torque Hydraulic Motor",
-      "summary": "Build a hydraulic motor enquiry around duty, torque and speed, then check interfaces and documentation.",
+      "summary": "Size a low-speed hydraulic motor from torque, pressure, flow and duty. Includes equations, two worked examples and a hydraulic motor calculator.",
       "sections": [
         {
           "heading": "Separate running duty from start-up",
@@ -53,7 +53,7 @@ const articles: Article[] = [
     },
     "zh": {
       "title": "如何选用低速大扭矩液压马达",
-      "summary": "按实际工况、扭矩和转速提交选型需求，再核对安装接口和文件。",
+      "summary": "按扭矩、压差、流量与工况选择低速大扭矩液压马达。包含公式、两个选型算例及在线计算器。",
       "sections": [
         {
           "heading": "区分运行与启动工况",
@@ -84,7 +84,7 @@ const articles: Article[] = [
     "slug": "hydraulic-motor-spare-parts-guide",
     "cover": "/images/seal-kit.png",
     "inquiry": "parts",
-    "publishedAt": "2026-11-27",
+    "publishedAt": null,
     "productSlug": "seal-kit-ca-cb",
     "en": {
       "title": "Hydraulic Motor Spare Parts: Identification Guide",
@@ -147,7 +147,7 @@ const articles: Article[] = [
     "slug": "replacement-checklist",
     "cover": "/images/mb.png",
     "inquiry": "motor",
-    "publishedAt": "2026-11-27",
+    "publishedAt": null,
     "productSlug": "mb-1600-marathon-motor",
     "en": {
       "title": "What to Check Before Replacing a Hydraulic Motor",
@@ -210,7 +210,7 @@ const articles: Article[] = [
     "slug": "mining-hydraulic-motors",
     "cover": "/images/cbm.png",
     "inquiry": "motor",
-    "publishedAt": "2026-11-27",
+    "publishedAt": null,
     "productSlug": "cbm-6000-radial-piston-motor",
     "en": {
       "title": "Hydraulic Motor Enquiries for Mining Equipment",
@@ -273,7 +273,7 @@ const articles: Article[] = [
     "slug": "radial-piston-motor-working-principle",
     "cover": "/images/cb-400.png",
     "inquiry": "motor",
-    "publishedAt": "2026-11-27",
+    "publishedAt": null,
     "productSlug": "ca-50-radial-piston-motor",
     "en": {
       "title": "How Radial Piston Hydraulic Motors Work",

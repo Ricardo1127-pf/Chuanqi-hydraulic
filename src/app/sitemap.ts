@@ -34,7 +34,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [];
   const articles = getPublishedArticles();
   for (const lang of ["zh", "en"]) {
-    for (const path of ["", "/products", "/about", "/contact", ...(articles.length ? ["/articles"] : [])]) {
+    for (const path of ["", "/products", "/motor-calculator", "/about", "/contact", ...(articles.length ? ["/articles"] : [])]) {
       // Historical content dates are unverified: omit optional lastmod rather than invent one.
       entries.push({ url: absoluteUrl(`/${lang}${path}`) });
     }

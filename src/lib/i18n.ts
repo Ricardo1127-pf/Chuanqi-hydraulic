@@ -18,6 +18,7 @@ const dict = {
     },
     nav: {
       articles: '技术文章',
+      motorCalculator: '液压马达计算器',
       home: '首页',
       products: '产品中心',
       about: '关于我们',
@@ -108,6 +109,7 @@ const dict = {
     },
     nav: {
       articles: 'Articles',
+      motorCalculator: 'Motor Calculator',
       home: 'Home',
       products: 'Products',
       about: 'About Us',

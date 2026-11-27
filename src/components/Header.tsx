@@ -17,6 +17,7 @@ export default function Header({ lang }: { lang: Lang }) {
     { href: `/${lang}`, label: t(lang, "nav.home") as string },
     { href: `/${lang}/products`, label: t(lang, "nav.products") as string },
     { href: `/${lang}/articles`, label: t(lang, "nav.articles") as string },
+    { href: `/${lang}/motor-calculator`, label: t(lang, "nav.motorCalculator") as string },
     { href: `/${lang}/about`, label: t(lang, "nav.about") as string },
     { href: `/${lang}/contact`, label: t(lang, "nav.contact") as string },
   ];
